@@ -4,8 +4,8 @@ import { createServer } from "node:http";
 import { extname } from "node:path";
 import { pipeline } from "node:stream/promises";
 
-const apiPrefix = "/api/pexels/";
-const apiRoute = /^v1\/(?:search|curated|photos\/\d+|videos\/(?:search|popular|videos\/\d+)|collections\/(?:featured|[a-zA-Z0-9_-]+))$/;
+import { apiPrefix, proxyPexels, respond } from "./pexels.mjs";
+
 const staticRoute = /^\/(?:index\.html|favicon\.svg|(?:assets|css|js|pages)\/(?:[\w-]+\/)*[\w-]+\.(?:html|css|js|svg|jpg|mp4))$/;
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
@@ -15,38 +15,6 @@ const mimeTypes = {
   ".jpg": "image/jpeg",
   ".mp4": "video/mp4",
 };
-
-function respond(response, status, error) {
-  response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
-  response.end(JSON.stringify({ error }));
-}
-
-async function proxyPexels(url, response) {
-  const route = url.pathname.slice(apiPrefix.length);
-  if (!apiRoute.test(route)) return respond(response, 404, "Unknown Pexels endpoint.");
-
-  const key = process.env.PEXELS_API_KEY;
-  if (!key) return respond(response, 503, "Set PEXELS_API_KEY on the Pixstock server.");
-
-  try {
-    const upstream = await fetch(`https://api.pexels.com/${route}${url.search}`, {
-      headers: { Authorization: key },
-      redirect: "error",
-      signal: AbortSignal.timeout(10_000),
-    });
-
-    if (!upstream.ok) {
-      await upstream.body?.cancel();
-      return respond(response, upstream.status, "Pexels rejected the request.");
-    }
-
-    const data = await upstream.json();
-    response.writeHead(upstream.status, { "Content-Type": "application/json; charset=utf-8" });
-    response.end(JSON.stringify(data));
-  } catch {
-    respond(response, 502, "Could not reach Pexels.");
-  }
-}
 
 async function serveFile(pathname, request, response) {
   const path = pathname === "/" ? "/index.html" : pathname;
