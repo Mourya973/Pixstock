@@ -3,5 +3,11 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "node build-static.mjs",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/pexels/:route+",
+      "destination": "/api/pexels?__pexels_route=:route"
+    }
+  ]
 }

@@ -2,6 +2,8 @@
 
 Pixstock is a stock media browser for discovering photos, videos, and featured collections from [Pexels](https://www.pexels.com/). Search by keyword, narrow results with filters, and save favorites for your next project.
 
+**Live site:** [pixstock-sigma.vercel.app](https://pixstock-sigma.vercel.app/)
+
 ## Features
 
 - Browse curated photos, popular videos, and featured collections.
@@ -40,6 +42,10 @@ Open [localhost:3000](http://localhost:3000).
 The frontend uses HTML, CSS, and JavaScript modules. A small Node.js server serves the site and forwards requests to the Pexels API. The API key stays in the server environment. Favorites and recent searches are stored locally in the browser.
 
 The server binds to `127.0.0.1:3000` by default. Set `HOST` and `PORT` for your deployment and configure `PEXELS_API_KEY` as a server-side secret.
+
+## Deploy on Vercel
+
+Import this repository into Vercel. The checked-in configuration builds the static site and routes Pexels requests through a Vercel Function. Add `PEXELS_API_KEY` to the project's Production environment variables before deploying. If you add or rotate the key after deployment, redeploy to apply it.
 
 ## Credits
 
