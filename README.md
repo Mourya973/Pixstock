@@ -1,0 +1,47 @@
+# Pixstock
+
+Pixstock is a stock media browser for discovering photos, videos, and featured collections from [Pexels](https://www.pexels.com/). Search by keyword, narrow results with filters, and save favorites for your next project.
+
+## Features
+
+- Browse curated photos, popular videos, and featured collections.
+- Search photos and videos, with filters for orientation and size. Photo search also supports color.
+- Preview videos and open media details to see creator credits and available download options.
+- Save photo and video favorites and revisit recent searches in the same browser.
+
+## Run locally
+
+You’ll need [Node.js 20 or later](https://nodejs.org/) and a [Pexels API key](https://www.pexels.com/api/). Pixstock has no npm dependencies.
+
+```sh
+git clone https://github.com/Mourya973/Pixstock.git
+cd Pixstock
+```
+
+Set the key in your shell, then start the server.
+
+**PowerShell**
+
+```powershell
+$env:PEXELS_API_KEY = "<your Pexels API key>"
+node server.mjs
+```
+
+**Bash or Zsh**
+
+```sh
+PEXELS_API_KEY="<your Pexels API key>" node server.mjs
+```
+
+Open [localhost:3000](http://localhost:3000).
+
+## How it works
+
+The frontend uses HTML, CSS, and JavaScript modules. A small Node.js server serves the site and forwards requests to the Pexels API. The API key stays in the server environment. Favorites and recent searches are stored locally in the browser.
+
+The server binds to `127.0.0.1:3000` by default. Set `HOST` and `PORT` for your deployment and configure `PEXELS_API_KEY` as a server-side secret.
+
+## Credits
+
+- Stock media and search data from [Pexels](https://www.pexels.com/). See the [Pexels license](https://www.pexels.com/license/) for media usage terms.
+- Original project by [codewithsadee](https://github.com/codewithsadee), as credited in the project.
