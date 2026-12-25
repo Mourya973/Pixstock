@@ -1757,3 +1757,8 @@ button:disabled {
     padding: 84px;
   }
 }
+
+.sample-catalog-notice {
+  margin-block: 0 16px;
+  font-size: 1.4rem;
+}

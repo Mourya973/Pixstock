@@ -44,7 +44,7 @@ $downloadLink.removeAttribute("href");
 $downloadToggle.disabled = true;
 
 client.photos.detail(photoId).then((data) => {
-  const { avg_color, height, width, photographer, alt, src } = data;
+  const { avg_color, height, width, photographer, alt, src, source, keywords } = data;
 
   $downloadToggle.disabled = false;
   $downloadLink.href = src.original;
@@ -73,7 +73,7 @@ client.photos.detail(photoId).then((data) => {
       </figure>
 
       <p class="title-small">
-          Photograph by <span class="color-primary">${photographer}</span>
+          ${source === "sample" ? alt : `Photograph by <span class="color-primary">${photographer}</span>`}
       </p>
   `;
 
@@ -88,9 +88,10 @@ client.photos.detail(photoId).then((data) => {
     );
   }, { once: true });
 
-  if (alt) {
-    return client.photos.search({ query: alt, page: 1, per_page: 30 })
-      .then(loadSimilar)
+  const similarQuery = source === "sample" ? keywords.split(" ")[0] : alt;
+  if (similarQuery) {
+    return client.photos.search({ query: similarQuery, page: 1, per_page: 30 })
+      .then(({ photos }) => loadSimilar({ photos: photos.filter((photo) => String(photo.id) !== photoId) }))
       .catch(() => showLoadError($photoGrid, "Could not load similar photos."))
       .finally(() => { $loader.style.display = "none"; });
   }

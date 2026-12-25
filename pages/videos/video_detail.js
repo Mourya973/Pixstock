@@ -46,7 +46,9 @@ client.videos.detail(videoId).then((data) => {
     width,
     height,
     image,
-    user: { name: author },
+    user,
+    title,
+    source,
     video_files = [],
   } = data;
 
@@ -83,7 +85,7 @@ client.videos.detail(videoId).then((data) => {
         </video>
     </div>
 
-    <p class="title-small">Video by <span class="color-primary">${author}</span></p>
+    <p class="title-small">${source === "sample" ? title : `Video by <span class="color-primary">${user?.name ?? "Pexels contributor"}</span>`}</p>
   `;
 }).catch(() => {
   $favoriteBtn.disabled = true;

@@ -25,7 +25,7 @@ export const photoCard = (photo) => {
 
   $card.innerHTML = `
   <figure class="card-banner" style="--width: ${width}; --height: ${height}">
-    <img src="${large}" width="${width}" height="$${height}" loading="lazy" alt="${alt}" class="img-cover" />
+    <img src="${large}" width="${width}" height="${height}" loading="lazy" alt="${alt}" class="img-cover" />
     </figure>
         <div class="card-content">
             <button class="icon-btn small ${favoriteObj.photos[id] ? "active" : ""}" aria-label="Add to favorite" data-ripple data-favorite-btn>
@@ -39,12 +39,10 @@ export const photoCard = (photo) => {
   `;
 
   const $cardBanner = $card.querySelector("img");
-  $cardBanner.style.opacity = 0;
-
   $cardBanner.addEventListener("load", function () {
     this.animate(
       {
-        opacity: 1,
+        opacity: [0, 1],
       },
       { duration: 400, fill: "forwards" },
     );
