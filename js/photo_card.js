@@ -1,7 +1,5 @@
 "use strict";
 
-import { readFavorites } from "./utils/favoriteStorage.js";
-
 import { favorite } from "../pages/favorite/favorite.js";
 import { ripple } from "./utils/ripple.js";
 
@@ -21,14 +19,12 @@ export const photoCard = (photo) => {
   $card.classList.add("card", "grid-item");
   $card.style.backgroundColor = backdropColor;
 
-  const favoriteObj = readFavorites();
-
   $card.innerHTML = `
   <figure class="card-banner" style="--width: ${width}; --height: ${height}">
     <img src="${large}" width="${width}" height="${height}" loading="lazy" alt="${alt}" class="img-cover" />
     </figure>
         <div class="card-content">
-            <button class="icon-btn small ${favoriteObj.photos[id] ? "active" : ""}" aria-label="Add to favorite" data-ripple data-favorite-btn>
+            <button class="icon-btn small" data-ripple data-favorite-btn>
                 <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
 
                 <div class="state-layer"></div>
@@ -53,7 +49,7 @@ export const photoCard = (photo) => {
   $rippleElems.forEach(($rippleElem) => ripple($rippleElem));
 
   const $favoriteBtn = $card.querySelector("[data-favorite-btn]")
-  favorite($favoriteBtn,"photos",id)
+  favorite($favoriteBtn, "photos", photo);
 
   return $card;
 };

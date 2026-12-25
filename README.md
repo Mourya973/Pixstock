@@ -4,12 +4,15 @@ Pixstock is a stock media browser for discovering photos, videos, and featured c
 
 **Live site:** [pixstock-sigma.vercel.app](https://pixstock-sigma.vercel.app/)
 
+Created by [Mourya Mouli Manna](https://github.com/Mourya973).
+
 ## Features
 
 - Browse curated photos, popular videos, and featured collections.
 - Search photos and videos, with filters for orientation and size. Photo search also supports color.
-- Preview videos and open media details to see creator credits and available download options.
-- Save photo and video favorites and revisit recent searches in the same browser.
+- Preview videos on hover, or open a video to play it with browser controls.
+- Download the file from each media detail page. When multiple versions are available, choose one from the download menu.
+- Save and remove photos and videos from Favorites. Favorites and recent searches stay in the same browser.
 
 ## Run locally
 
@@ -56,4 +59,4 @@ Import this repository into Vercel. The checked-in configuration builds the stat
 ## Credits
 
 - Stock media and search data from [Pexels](https://www.pexels.com/). See the [Pexels license](https://www.pexels.com/license/) for media usage terms.
-- Original project by [codewithsadee](https://github.com/codewithsadee), as credited in the project.
+- The supplied project notes credit [codewithsadee](https://github.com/codewithsadee).

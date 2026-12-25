@@ -1,7 +1,5 @@
 "use strict";
 
-import { readFavorites } from "./utils/favoriteStorage.js";
-
 import { ripple } from "./utils/ripple.js";
 import { favorite } from "../pages/favorite/favorite.js";
 import { hoverOnPlay } from "./utils/hoverOnPlay.js";
@@ -19,8 +17,6 @@ export const videoCard = (video) => {
   const $card = document.createElement("div");
   $card.classList.add("card", "grid-item", "video");
 
-  const favoriteObj = readFavorites();
-
   $card.innerHTML = `
   <div class="card-banner" style="--width: ${width};--height: ${height}">
         <video poster="${image}" muted loop preload="none" class="img-cover" data-video>
@@ -29,7 +25,7 @@ export const videoCard = (video) => {
     </div>
 
     <div class="card-content">
-        <button class="icon-btn small ${favoriteObj.videos[id] ? "active" : ""}" aria-label="Add to favorite" data-ripple data-favorite-btn>
+        <button class="icon-btn small" data-ripple data-favorite-btn>
             <span class="material-symbols-outlined leading-icon" aria-hidden="true">favorite</span>
 
             <div class="state-layer"></div>
@@ -48,7 +44,7 @@ export const videoCard = (video) => {
   $rippleElems.forEach(($rippleElem) => ripple($rippleElem));
 
   const $favoriteBtn = $card.querySelector("[data-favorite-btn]");
-  favorite($favoriteBtn, "videos", id);
+  favorite($favoriteBtn, "videos", video);
 
   if (sdVideo) hoverOnPlay($card);
 

@@ -1,30 +1,26 @@
-"use strict";
+export function hoverOnPlay(card) {
+  const video = card.querySelector("[data-video]");
+  const badge = card.querySelector("[data-card-badge]");
+  let timer;
+  let hovering = false;
 
-export const hoverOnPlay = function ($card) {
-  const $cardVideo = $card.querySelector("[data-video]");
-  const $cardBadge = $card.querySelector("[data-card-badge]");
-  let isPlaying = false;
-  let playTimeout;
-
-  $card.addEventListener("pointerover", function () {
-    playTimeout = setTimeout(() => {
-      $cardBadge.style.display = "none";
-
-      $cardVideo
-        .play()
-        .then((res) => {
-          isPlaying = true;
-        })
-        .catch((err) => {
-          isPlaying = false;
-        });
+  card.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "touch") return;
+    hovering = true;
+    timer = setTimeout(async () => {
+      try {
+        await video.play();
+        if (hovering) badge.style.display = "none";
+      } catch {
+        badge.style.display = "";
+      }
     }, 500);
   });
 
-  $card.addEventListener("pointerout", function () {
-    playTimeout && clearTimeout(playTimeout);
-
-    $cardBadge.style.display = "grid"
-    if(isPlaying) $cardVideo.pause()
+  card.addEventListener("pointerleave", () => {
+    hovering = false;
+    clearTimeout(timer);
+    video.pause();
+    badge.style.display = "";
   });
-};
+}

@@ -19,13 +19,28 @@ segment($favoriteSegment, (segmentValue) => {
 const $favGrid = document.querySelector("[data-fav-grid]");
 function renderFavorites() {
   $favGrid.replaceChildren();
+  const items = Object.values(readFavorites()[favType]);
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.setAttribute("role", "status");
+    empty.textContent = favType === "photos" ? "No favorite photos yet." : "No favorite videos yet.";
+    $favGrid.append(empty);
+    return;
+  }
   const grid = gridInit($favGrid);
   const createCard = favType === "photos" ? photoCard : videoCard;
 
-  Object.values(readFavorites()[favType]).forEach((item) => {
+  items.forEach((item) => {
     updateGrid(createCard(item), grid.columnsHeight, grid.$columns);
   });
 }
 
 renderFavorites();
 $favGrid.addEventListener("favorite-change", renderFavorites);
+
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) renderFavorites();
+});
+window.addEventListener("storage", (event) => {
+  if (!event.key || event.key === "favorite") renderFavorites();
+});

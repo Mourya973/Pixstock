@@ -5,15 +5,20 @@ import { addEventOnElements } from "./utils/event.js";
 export const menu = function ($menuWrapper, callback) {
   const $menu = $menuWrapper.querySelector("[data-menu]");
   const $menuTogglers = $menuWrapper.querySelectorAll("[data-menu-toggler]");
-  const $menuItems = $menuWrapper.querySelectorAll("[data-menu-item]");
+
+  function setExpanded(expanded) {
+    $menu.classList.toggle("expanded", expanded);
+    $menuTogglers.forEach((button) => button.setAttribute("aria-expanded", String(expanded)));
+  }
 
   addEventOnElements($menuTogglers, "click", () => {
-    $menu.classList.toggle("expanded");
+    setExpanded(!$menu.classList.contains("expanded"));
   });
 
-  addEventOnElements($menuItems, "click", function () {
-    $menu.classList.remove("expanded");
-    console.log(this.dataset.menuItem);
-    if (callback) callback(this.dataset.menuItem);
+  $menu.addEventListener("click", (event) => {
+    const item = event.target.closest("[data-menu-item]");
+    if (!item || !$menu.contains(item)) return;
+    setExpanded(false);
+    callback?.(item.dataset.menuItem);
   });
 };

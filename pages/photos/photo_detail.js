@@ -1,7 +1,6 @@
 "use strict";
 
-import { readFavorites } from "../../js/utils/favoriteStorage.js";
-
+import { setDownloads } from "../../js/utils/download.js";
 import { showLoadError } from "../../js/utils/loadStatus.js";
 import { client } from "../../js/api_configure.js";
 import { ripple } from "../../js/utils/ripple.js";
@@ -28,38 +27,30 @@ $menuWrappers.forEach(($menuWrapper) => {
   menu($menuWrapper);
 });
 
-const favoritePhotos = readFavorites().photos;
 const $favoriteBtn = document.querySelector("[data-add-favorite]");
 const photoId = new URLSearchParams(window.location.search).get("id");
 
-$favoriteBtn.classList[favoritePhotos[photoId] ? "add" : "remove"]("active");
-if (photoId) favorite($favoriteBtn, "photos", photoId);
-else $favoriteBtn.disabled = true;
+$favoriteBtn.disabled = true;
 
 const $detailWrapper = document.querySelector("[data-detail-wrapper]");
 const $downloadLink = document.querySelector("[data-download-link]");
 const $downloadMenu = document.querySelector("[data-download-menu]");
 const $downloadToggle = document.querySelector("[data-menu-toggler]");
 $downloadLink.removeAttribute("href");
+$downloadLink.hidden = true;
+$downloadToggle.hidden = true;
 $downloadToggle.disabled = true;
 
 client.photos.detail(photoId).then((data) => {
+  favorite($favoriteBtn, "photos", data);
   const { avg_color, height, width, photographer, alt, src, source, keywords } = data;
 
-  $downloadToggle.disabled = false;
-  $downloadLink.href = src.original;
-
-  Object.entries(src).forEach((item) => {
-    const [key, value] = item;
-
-    $downloadMenu.innerHTML += `
-      <a href="${value}" download class="menu-item" data-ripple data-menu-item>
-          <span class="label-large text">${key}</span>
-
-          <div class="state-layer"></div>
-      </a>
-    `;
-  });
+  const options = Object.entries(src)
+    .filter(([, url], index, entries) => entries.findIndex(([, value]) => value === url) === index)
+    .map(([key, url]) => ({ url, label: key.replaceAll("_", " ") }));
+  const original = options.findIndex(({ url }) => url === src.original);
+  if (original > 0) options.unshift(options.splice(original, 1)[0]);
+  setDownloads($downloadLink, $downloadToggle, $downloadMenu, options);
 
   $detailWrapper.innerHTML = `
       <figure class="detail-banner" style="aspect-ratio: ${width} / ${height}; background-color: ${avg_color}">

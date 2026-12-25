@@ -1762,3 +1762,11 @@ button:disabled {
   margin-block: 0 16px;
   font-size: 1.4rem;
 }
+
+.split-btn [hidden] {
+  display: none;
+}
+
+.split-btn:has(.trailing-icon[hidden]) .label {
+  border-inline-end: 0;
+}

@@ -1,7 +1,6 @@
 "use strict";
 
-import { readFavorites } from "../../js/utils/favoriteStorage.js";
-
+import { setDownloads } from "../../js/utils/download.js";
 import { showLoadError } from "../../js/utils/loadStatus.js";
 import { client } from "../../js/api_configure.js";
 import { ripple } from "../../js/utils/ripple.js";
@@ -26,22 +25,22 @@ $menuWrappers.forEach(($menuWrapper) => {
   menu($menuWrapper);
 });
 
-const favoriteVideos = readFavorites().videos;
 const $favoriteBtn = document.querySelector("[data-add-favorite]");
 const videoId = new URLSearchParams(window.location.search).get("id");
 
-$favoriteBtn.classList[favoriteVideos[videoId] ? "add" : "remove"]("active");
-if (videoId) favorite($favoriteBtn, "videos", videoId);
-else $favoriteBtn.disabled = true;
+$favoriteBtn.disabled = true;
 
 const $detailWrapper = document.querySelector("[data-detail-wrapper]");
 const $downloadLink = document.querySelector("[data-download-link]");
 const $downloadMenu = document.querySelector("[data-download-menu]");
 const $downloadToggle = document.querySelector("[data-menu-toggler]");
 $downloadLink.removeAttribute("href");
+$downloadLink.hidden = true;
+$downloadToggle.hidden = true;
 $downloadToggle.disabled = true;
 
 client.videos.detail(videoId).then((data) => {
+  favorite($favoriteBtn, "videos", data);
   const {
     width,
     height,
@@ -52,41 +51,33 @@ client.videos.detail(videoId).then((data) => {
     video_files = [],
   } = data;
 
-  const selectedVideo = video_files.find((item) => item.quality === "hd") ?? video_files[0];
-  $downloadLink.toggleAttribute("hidden", !selectedVideo);
-  if (!selectedVideo) {
+  const playableFiles = video_files.filter(({ link, file_type }) =>
+    link && (!file_type || file_type === "video/mp4"));
+  const selected = playableFiles.find((item) => item.quality === "hd") ?? playableFiles[0];
+  if (!selected) {
     showLoadError($detailWrapper, "No playable video is available.");
     return;
   }
 
-  const { file_type, link } = selectedVideo;
-
-  $downloadToggle.disabled = false;
-  $downloadLink.href = link;
-
-  video_files.forEach((item) => {
-    const { height, width, quality, link } = item;
-
-    $downloadMenu.innerHTML += `
-      <a href="${link}" download class="menu-item">
-          <span class="label-large text">${quality.toUpperCase()}</span>
-
-          <span class="label-large trailing-text">${width}x${height}</span>
-
-          <div class="state-layer"></div>
-      </a>
-    `;
-  });
+  const options = [selected, ...playableFiles.filter((item) => item.link !== selected.link)]
+    .map(({ link, width, height, quality }) => ({
+      url: link,
+      label: width && height ? `${width} × ${height}` : quality?.toUpperCase() ?? "Video",
+    }));
+  setDownloads($downloadLink, $downloadToggle, $downloadMenu, options);
 
   $detailWrapper.innerHTML = `
     <div class="detail-banner" style="aspect-ratio: ${width} / ${height}">
-        <video poster="${image}" controls class="img-cover" data-video>
-            <source src="${link}" type="${file_type}" />
-        </video>
+        <video poster="${image}" controls playsinline preload="metadata" class="img-cover" data-video></video>
     </div>
 
     <p class="title-small">${source === "sample" ? title : `Video by <span class="color-primary">${user?.name ?? "Pexels contributor"}</span>`}</p>
   `;
+  const player = $detailWrapper.querySelector("[data-video]");
+  player.addEventListener("error", () => {
+    showLoadError($detailWrapper, "This video could not be played. You can still try downloading it.");
+  }, { once: true });
+  player.src = selected.link;
 }).catch(() => {
   $favoriteBtn.disabled = true;
   showLoadError($detailWrapper, "Could not load this video.");
