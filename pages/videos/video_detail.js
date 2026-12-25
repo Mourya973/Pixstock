@@ -7,6 +7,14 @@ import { ripple } from "../../js/utils/ripple.js";
 import { menu } from "../../js/menu.js";
 import { favorite } from "../favorite/favorite.js";
 
+document.querySelector("[data-detail-back]").addEventListener("click", () => {
+  if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
+    window.history.back();
+  } else {
+    window.location.assign("/pages/videos/videos.html");
+  }
+});
+
 const $rippleElems = document.querySelectorAll("[data-ripple]");
 
 $rippleElems.forEach(($rippleElem) => ripple($rippleElem));

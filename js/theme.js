@@ -1,22 +1,23 @@
 "use strict";
 
-const $HTML = document.documentElement;
-let isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+const root = document.documentElement;
+const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
-if (sessionStorage.getItem("theme")) {
-  $HTML.dataset.theme = sessionStorage.getItem("theme");
-} else {
-  $HTML.dataset.theme = isDark ? "dark" : "light";
+try {
+  const saved = sessionStorage.getItem("theme");
+  root.dataset.theme = saved === "dark" || saved === "light" ? saved : preferredTheme;
+} catch {
+  root.dataset.theme = preferredTheme;
 }
 
-const changeTheme = function () {
-  isDark = sessionStorage.getItem("theme");
-  sessionStorage.setItem("theme", isDark === "light" ? "dark" : "light");
-  $HTML.dataset.theme = sessionStorage.getItem("theme");
-};
-
-window.addEventListener("load", () => {
-  const $themeBtn = document.querySelector("[data-theme-toggler]");
-
-  $themeBtn.addEventListener("click", changeTheme);
+window.addEventListener("DOMContentLoaded", () => {
+  document.querySelector("[data-theme-toggler]")?.addEventListener("click", () => {
+    const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = nextTheme;
+    try {
+      sessionStorage.setItem("theme", nextTheme);
+    } catch {
+      // The active page still uses the chosen theme when storage is unavailable.
+    }
+  });
 });

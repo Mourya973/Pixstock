@@ -34,6 +34,7 @@ export const photoCard = (photo) => {
         <a href="${root}/pages/photos/photo_detail.html?id=${id}" class="state-layer"></a>
   `;
 
+  $card.querySelector("a").setAttribute("aria-label", alt ? "View photo: " + alt : "View photo");
   const $cardBanner = $card.querySelector("img");
   $cardBanner.addEventListener("load", function () {
     this.animate(

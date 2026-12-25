@@ -9,6 +9,14 @@ import { photoCard } from "../../js/photo_card.js";
 import { menu } from "../../js/menu.js";
 import { favorite } from "../favorite/favorite.js";
 
+document.querySelector("[data-detail-back]").addEventListener("click", () => {
+  if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
+    window.history.back();
+  } else {
+    window.location.assign("/pages/photos/photos.html");
+  }
+});
+
 const $rippleElems = document.querySelectorAll("[data-ripple]");
 
 $rippleElems.forEach(($rippleElem) => ripple($rippleElem));

@@ -7,7 +7,7 @@ import { hoverOnPlay } from "./utils/hoverOnPlay.js";
 export const videoCard = (video) => {
   const root = window.location.origin;
 
-  const { width, height, id, image, video_files = [] } = video;
+  const { width, height, id, image, title, video_files = [] } = video;
 
   const sdVideo =
     video_files.find((item) => item.quality === "sd" && item.width < 1000) ??
@@ -39,6 +39,7 @@ export const videoCard = (video) => {
     <a href="${root}/pages/videos/video_detail.html?id=${id}" class="state-layer"></a>
   `;
 
+  $card.querySelector("a").setAttribute("aria-label", title ? "View video: " + title : "View video");
   const $rippleElems = [$card, $card.querySelector("[data-ripple]")];
 
   $rippleElems.forEach(($rippleElem) => ripple($rippleElem));
